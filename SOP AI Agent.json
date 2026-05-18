@@ -1,0 +1,286 @@
+{
+  "name": "SOP AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        192
+      ],
+      "id": "c9fd309c-25f2-4b4e-8245-ef54a40350c6",
+      "name": "Telegram Trigger",
+      "webhookId": "8ad15008-9025-4168-b090-af4fa56c3e9c",
+      "credentials": {
+        "telegramApi": {
+          "id": "RXf4tt6VMpAvW5Bn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0eb7a505-47bd-474d-aa91-77fbba419374",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "Bagaimana prosedur reimbursement?",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "a259cd60-b091-4004-8802-31dea3b7b98d",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "Prosedur pengajuan cuti tahunan",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "551caf7a-3ef2-46a7-bbb2-4957d4fc4f48",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "Bagaimana aturan lembur di perusahaan?",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "0ed89a91-007d-4cd1-a10f-74bc3ea8bf8f",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "Apa syarat klaim asuransi kesehatan?",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "dbac051b-ee6b-4c6e-820d-cb7419bbd8de",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "Bagaimana prosedur permintaan alat kerja baru?",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        192
+      ],
+      "id": "11e5af53-5e5e-49a2-b295-5665c0980ba9",
+      "name": "Memastikan sesuai format"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.from.id }}",
+        "text": "Pertanyaan yang Anda kirimkan tidak sesuai, harap gunakan pertanyaan dibawah ini:\n1. Bagaimana prosedur reimbursement?\n2. Prosedur pengajuan cuti tahunan\n3. Bagaimana aturan lembur di perusahaan?\n4. Apa syarat klaim asuransi kesehatan?\n5. Bagaimana prosedur permintaan alat kerja baru?",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        368
+      ],
+      "id": "86788281-2bcb-4d1c-9288-66dde9f0d5d0",
+      "name": "False Output",
+      "webhookId": "1ac57651-a831-402e-b4e0-88db06dfc556",
+      "credentials": {
+        "telegramApi": {
+          "id": "RXf4tt6VMpAvW5Bn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Pertanyaan Pengguna:\n{{ $node[\"Telegram Trigger\"].json.message.text }}\nAnda harus menjawab berdasarkan Tool yang saya berikan, jika tidak ada jawaban Anda bisa kasih jawaban \"Tidak ada\".\n\nJawaban anda:",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        816,
+        0
+      ],
+      "id": "e86471ee-f74d-484e-8989-c24abe9497d6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        816,
+        208
+      ],
+      "id": "8a6a2357-71a5-40fa-bf6c-b266d71cb73e",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "MG4s1xoQXCs30G10",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1xuYQQ6-Bba7A13CwT_deZdArCHGklCycCCWCD-9rrqs",
+          "mode": "list",
+          "cachedResultName": "Data Pertanyaan untuk Karyawan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xuYQQ6-Bba7A13CwT_deZdArCHGklCycCCWCD-9rrqs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xuYQQ6-Bba7A13CwT_deZdArCHGklCycCCWCD-9rrqs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        208
+      ],
+      "id": "74ca4bc3-e660-4740-bc27-7d09da349783",
+      "name": "Data Pertanyaan",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dexcGXZnDfRwkBF",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        0
+      ],
+      "id": "2505b939-6b4d-40c6-a6dd-e13ac69ae28b",
+      "name": "Send a text message",
+      "webhookId": "0decf171-6e32-4d0e-9aca-10098838d119",
+      "credentials": {
+        "telegramApi": {
+          "id": "RXf4tt6VMpAvW5Bn",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Memastikan sesuai format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memastikan sesuai format": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "False Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Pertanyaan": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2f6e059d-02ef-498a-a84c-a66d5f9c5448",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5ab796a3f14c85b31f00540ce6631acb8740391a57ef78033a5b9a6f3f315f57"
+  },
+  "id": "pi1ZOdyWoQ8ySUEI",
+  "tags": []
+}
